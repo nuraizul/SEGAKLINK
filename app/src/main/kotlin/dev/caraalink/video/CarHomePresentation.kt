@@ -245,18 +245,32 @@ fun buildHomeContent(context: Context, tiles: List<CarHomePresentation.Tile>): C
     })
     middle.addView(center)
 
-    CarHomePresentation.carImageFile(context).takeIf { it.exists() }
+    // Car picture: the owner's own PNG if one was picked, otherwise the bundled default.
+    val carBitmap = CarHomePresentation.carImageFile(context).takeIf { it.exists() }
         ?.let { BitmapFactory.decodeFile(it.path) }
-        ?.let { car ->
-            middle.addView(ImageView(context).apply {
-                setBackgroundColor(Color.TRANSPARENT)
+        ?: BitmapFactory.decodeResource(context.resources, dev.caraalink.R.drawable.default_car)
+    carBitmap?.let { car ->
+        // Rounded frame: the picture is clipped to a rounded card, so its
+        // edges look soft instead of a hard rectangle on the car screen.
+        val card = FrameLayout(context).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = dp(28).toFloat()
+                setColor(Color.argb(60, 255, 255, 255))
+                setStroke(dp(2), Color.argb(120, 255, 255, 255))
+            }
+            clipToOutline = true
+            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            addView(ImageView(context).apply {
                 setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 setImageBitmap(car)
                 scaleType = ImageView.ScaleType.FIT_CENTER
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.85f).apply {
-                marginStart = dp(16)
-            })
+            }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
+        middle.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.85f).apply {
+            marginStart = dp(16)
+        })
+    }
     root.addView(middle)
 
     // App launcher section. Keep the original tile callbacks and destinations intact.
