@@ -467,15 +467,17 @@ class CarSession(
         // faster than we were producing anything new to give it. Raising the
         // pull-mode target toward the car's own observed pull cadence so
         // more pulls get genuinely fresh frames instead of a stale resend.
-        val fps = if (config.wantFps > 0) config.wantFps else 60
+        // The profile is a ceiling: never encode faster than the chosen profile allows.
+        val fps = minOf(if (config.wantFps > 0) config.wantFps else 30, dev.caraalink.settings.AppSettings.frameRate(context))
         // Settings > Video > bitrate used to be decorative -- nothing ever
         // read it, the encoder always used either the car's own requested
         // bitrate or DEFAULT_BITRATE. Now it's a floor: the car's request
         // (it may know its own decode limits) is still respected if it's
         // already asking for more than the setting.
+        // The profile is now a cap: the car's own request is used only if it is lower.
         val settingsBitrate = dev.caraalink.settings.AppSettings.videoBitrateKbps(context) * 1000
         val carBitrate = if (config.bitRate > 0) config.bitRate else DEFAULT_BITRATE
-        val bitRate = maxOf(carBitrate, settingsBitrate)
+        val bitRate = minOf(carBitrate, settingsBitrate)
         // The dongle re-sends this CONFIG_CAPTURE control message on its own
         // periodically -- not just on an actual resolution/orientation change
         // -- confirmed from a real log: it showed up twice (~9s apart) during

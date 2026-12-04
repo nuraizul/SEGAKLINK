@@ -22,6 +22,8 @@ import android.widget.LinearLayout
 import android.widget.TextClock
 import android.widget.TextView
 import dev.caraalink.settings.AppSettings
+import dev.caraalink.lyrics.buildLyricsContent
+import dev.caraalink.lyrics.LyricsPresentation
 import dev.caraalink.widgets.NowPlayingInfo
 import java.io.File
 
@@ -44,6 +46,8 @@ class CarHomePresentation(
      * side rather than tearing down the whole USB session.
      */
     private val onExit: (() -> Unit)? = null,
+    /** Swipe left on the home screen opens page 2 (lyrics). */
+    private val onSwipeLeft: (() -> Unit)? = null,
 ) : Presentation(context, display) {
 
     data class Tile(val label: String, val iconRes: Int, val color: Int, val onTap: () -> Unit)
@@ -54,7 +58,7 @@ class CarHomePresentation(
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val frame = FrameLayout(context).apply { setBackgroundColor(Color.parseColor("#0A0F12")) }
-        val built = buildHomeContent(context, tiles)
+        val built = buildHomeContent(context, tiles, onSwipeLeft)
         statusView = built.statusView
         infoView = built.infoView
         frame.addView(built.root, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -85,7 +89,7 @@ class CarHomePresentation(
         val ticker = android.view.View(context)
         frame.addView(ticker, FrameLayout.LayoutParams(1, 1))
         android.animation.ValueAnimator.ofInt(0, 1).apply {
-            duration = 1000L / 30
+            duration = 1000L
             repeatCount = android.animation.ValueAnimator.INFINITE
             addUpdateListener { ticker.setBackgroundColor(if (it.animatedValue == 0) 0xFF0A0F12.toInt() else 0xFF0A0F13.toInt()) }
             start()
@@ -125,7 +129,11 @@ data class CarHomeContent(val root: android.view.View, val statusView: TextView,
  * Style: frosted "glass" panels over a soft pastel gradient (light mode) or a
  * deep gradient (dark mode). Switched by the Dark mode setting on the phone.
  */
-fun buildHomeContent(context: Context, tiles: List<CarHomePresentation.Tile>): CarHomeContent {
+fun buildHomeContent(
+    context: Context,
+    tiles: List<CarHomePresentation.Tile>,
+    onSwipeLeft: (() -> Unit)? = null,
+): CarHomeContent {
     fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
     val heightDp = context.resources.displayMetrics.heightPixels / context.resources.displayMetrics.density
     val compact = heightDp < 480
@@ -335,5 +343,6 @@ fun buildHomeContent(context: Context, tiles: List<CarHomePresentation.Tile>): C
         rightMargin = pad
         bottomMargin = dp(5)
     })
+    attachSwipe(frame, onSwipeLeft, null)
     return CarHomeContent(frame, statusView, infoView)
 }

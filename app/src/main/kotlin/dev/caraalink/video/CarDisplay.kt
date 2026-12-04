@@ -1,4 +1,5 @@
 package dev.caraalink.video
+import dev.caraalink.lyrics.LyricsPresentation
 
 import android.app.Presentation
 import android.content.Context
@@ -29,7 +30,7 @@ class CarDisplay(
     private val onBack: () -> Unit,
     private val onExit: () -> Unit,
 ) {
-    enum class Mode { HOME, MIRROR, AA, WEB }
+    enum class Mode { HOME, MIRROR, AA, WEB, LYRICS }
 
     private val main = Handler(Looper.getMainLooper())
     private var carDisplay: VirtualDisplay? = null
@@ -174,6 +175,18 @@ class CarDisplay(
     }
 
     private var webUrl: String? = null
+    /** Page 2: the lyrics of the song playing now. */
+    fun showLyrics() = main.post {
+        if (mode == Mode.MIRROR) {
+            projection?.stop()
+            projection = null
+            mirrorDisplay?.release()
+            mirrorDisplay = null
+        }
+        mode = Mode.LYRICS
+        showCurrent()
+    }
+
     /** Shows a normal web page (YouTube, YouTube Music) full-screen on the car. */
     fun showWeb(url: String) = main.post {
         if (mode == Mode.MIRROR) {
@@ -200,6 +213,7 @@ class CarDisplay(
                 mode == Mode.MIRROR && projection != null -> mirrorPresentation(display)
                 mode == Mode.AA && aaVideoSize != null -> aaPresentation(display)
                 mode == Mode.WEB && webUrl != null -> WebAppPresentation(context, display, webUrl!!, onExit = ::showHome)
+                mode == Mode.LYRICS -> LyricsPresentation(context, display, onBack = ::showHome)
                 else -> {
                     mode = Mode.HOME
                     mirrorDisplay?.surface = null
@@ -211,7 +225,7 @@ class CarDisplay(
                     // one mechanism actually proven to affect the car
                     // screen -- dismisses and rebuilds this presentation,
                     // which also recovers it if it's ever stuck.
-                    CarHomePresentation(context, display, tiles, onExit = ::showHome).also {
+                    CarHomePresentation(context, display, tiles, onExit = ::showHome, onSwipeLeft = { showLyrics() }).also {
                         it.show()
                         it.setStatus(status)
                         it.setInfo(info)

@@ -49,6 +49,13 @@
 
     <PreferenceCategory android:title="Video">
         <ListPreference
+            android:key="video_profile"
+            android:title="Video profile"
+            android:summary="Performance (default): 60 fps, 8 Mbps. Stable: 30 fps, 4 Mbps, for weak USB cables. Custom: your own fps and bitrate below"
+            android:entries="@array/video_profile_entries"
+            android:entryValues="@array/video_profile_values"
+            android:defaultValue="performance" />
+        <ListPreference
             android:key="car_orientation"
             android:title="Car screen shape"
             android:summary="Detected from your head unit automatically; override only if it's wrong"
@@ -80,7 +87,8 @@
             android:key="video_bitrate_kbps"
             android:title="Video bitrate (kbps)"
             android:inputType="number"
-            android:defaultValue="6000" />
+            android:summary="Only used with the Custom profile"
+            android:defaultValue="4000" />
         <SwitchPreferenceCompat
             android:key="video_dpi_auto"
             android:title="Auto-detect DPI"

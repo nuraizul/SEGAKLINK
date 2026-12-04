@@ -32,7 +32,7 @@ class CarVideoEncoder(
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
             setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
             setInteger(MediaFormat.KEY_FRAME_RATE, fps)
-            setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+            setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
             // Static screens produce no new frames; repeat so the car keeps getting video.
             setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 1_000_000L / fps)
             setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline)
@@ -92,8 +92,15 @@ class CarVideoEncoder(
         codec.start()
     }
 
+    @Volatile private var lastKeyFrameRequestMs = 0L
+
     override fun requestKeyFrame() {
         if (released) return
+        // Keyframes are much larger than P-frames. Throttle so a burst of dropped
+        // frames can't queue up a storm of big IDRs on the USB link.
+        val now = System.currentTimeMillis()
+        if (now - lastKeyFrameRequestMs < 1000L) return
+        lastKeyFrameRequestMs = now
         runCatching { codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) }) }
     }
 

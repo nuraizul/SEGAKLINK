@@ -13,17 +13,25 @@ object NowPlayingInfo {
         private set
     @Volatile var isPlaying: Boolean = false
         private set
+    @Volatile var durationMs: Long = 0L
+        private set
 
-    fun update(title: String?, artist: String?, isPlaying: Boolean) {
+    /** Changes whenever the track changes; null when there's no track. */
+    val trackKey: String?
+        get() = title?.let { "$it|${artist.orEmpty()}" }
+
+    fun update(title: String?, artist: String?, isPlaying: Boolean, durationMs: Long = 0L) {
         this.title = title
         this.artist = artist
         this.isPlaying = isPlaying
+        this.durationMs = durationMs
     }
 
     fun clear() {
         title = null
         artist = null
         isPlaying = false
+        durationMs = 0L
     }
 
     /** Null when nothing's playing/paused with known metadata. */

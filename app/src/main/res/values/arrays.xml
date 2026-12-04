@@ -84,4 +84,14 @@
         <item>accessory</item>
         <item>host</item>
     </string-array>
+    <string-array name="video_profile_entries">
+        <item>Performance (default)</item>
+        <item>Stable</item>
+        <item>Custom</item>
+    </string-array>
+    <string-array name="video_profile_values">
+        <item>performance</item>
+        <item>stable</item>
+        <item>custom</item>
+    </string-array>
 </resources>

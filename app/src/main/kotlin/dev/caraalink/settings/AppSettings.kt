@@ -49,11 +49,24 @@ object AppSettings {
             else -> CarOrientation.AUTO
         }
 
-    fun frameRate(context: Context): Int =
-        prefs(context).getString("video_frame_rate", "30")?.toIntOrNull() ?: 30
+    /**
+     * Video profile. Stable (default) keeps the USB link smooth; Performance
+     * pushes harder; Custom uses the frame rate / bitrate fields below.
+     */
+    fun videoProfile(context: Context): String =
+        prefs(context).getString("video_profile", "performance") ?: "performance"
 
-    fun videoBitrateKbps(context: Context): Int =
-        prefs(context).getString("video_bitrate_kbps", "6000")?.toIntOrNull() ?: 6000
+    fun frameRate(context: Context): Int = when (videoProfile(context)) {
+        "performance" -> 60
+        "custom" -> prefs(context).getString("video_frame_rate", "30")?.toIntOrNull() ?: 30
+        else -> 30
+    }
+
+    fun videoBitrateKbps(context: Context): Int = when (videoProfile(context)) {
+        "performance" -> 8000
+        "custom" -> prefs(context).getString("video_bitrate_kbps", "4000")?.toIntOrNull() ?: 4000
+        else -> 4000
+    }
 
     /**
      * Auto-detect replicates the exact formula CarDisplay.attach() already

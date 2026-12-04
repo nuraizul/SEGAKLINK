@@ -78,6 +78,7 @@ class MediaListenerService : NotificationListenerService() {
         val title = metadata.getString(android.media.MediaMetadata.METADATA_KEY_TITLE)
         val artist = metadata.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST)
         val playing = c.playbackState?.state == PlaybackState.STATE_PLAYING
-        NowPlayingInfo.update(title, artist, playing)
+        val duration = metadata.getLong(android.media.MediaMetadata.METADATA_KEY_DURATION)
+        NowPlayingInfo.update(title, artist, playing, duration)
     }
 }

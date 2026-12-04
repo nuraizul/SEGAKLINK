@@ -1,4 +1,5 @@
 package dev.caraalink.aa
+import dev.caraalink.lyrics.buildLyricsContent
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -83,8 +84,15 @@ class AaPreviewActivity : Activity() {
                     startActivity(Intent(this, SettingsActivity::class.java))
                 },
             ),
+            onSwipeLeft = { showLyrics() },
         )
         setContentView(home.root)
+    }
+
+    /** Page 2 (lyrics), same as the car. */
+    private fun showLyrics() {
+        atHome = false
+        setContentView(buildLyricsContent(this, onBack = { showHome() }))
     }
 
     /** Web page with back button and keyboard, same as on the car. */
