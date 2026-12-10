@@ -343,6 +343,29 @@ fun buildHomeContent(
         rightMargin = pad
         bottomMargin = dp(5)
     })
+    // Visible button to open page 2 (swipe alone is unreliable: it only sees touches
+    // that no tile or card consumed first).
+    if (onSwipeLeft != null) {
+        frame.addView(
+            TextView(context).apply {
+                text = "›"
+                gravity = Gravity.CENTER
+                setTextColor(textPrimary)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 34f)
+                typeface = Typeface.DEFAULT_BOLD
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.argb(140, 255, 255, 255))
+                    setStroke(dp(2), Color.argb(220, 255, 255, 255))
+                }
+                isClickable = true
+                setOnClickListener { onSwipeLeft.invoke() }
+            },
+            FrameLayout.LayoutParams(dp(52), dp(52), Gravity.END or Gravity.CENTER_VERTICAL).apply {
+                setMargins(0, 0, dp(4), 0)
+            },
+        )
+    }
     attachSwipe(frame, onSwipeLeft, null)
     return CarHomeContent(frame, statusView, infoView)
 }

@@ -16,8 +16,8 @@ android {
         applicationId = "dev.caraalink"
         minSdk = 29
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.1.4"
+        versionCode = 8
+        versionName = "1.1.5"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
     }
 
